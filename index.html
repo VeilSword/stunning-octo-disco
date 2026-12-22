@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MachineCraft Colony Guard O'Neill Builder (Modular)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #eab308;
+    --accent-hover: #facc15;
+    --success: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+  .sidebar {
+    width: 395px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto;
+  }
+  h1 { font-size: 1.05rem; margin: 0; color: var(--accent); }
+  .subtitle { font-size: 0.77rem; color: var(--muted); margin-top: -3px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field-row { display: flex; gap: 8px; align-items: center; }
+  .color-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+  }
+  .color-item { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .color-item span { font-size: 0.75rem; color: var(--muted); }
+  .color-swatch {
+    width: 100%; height: 28px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; padding: 0;
+  }
+  .color-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25); }
+  .color-editor {
+    display: none; flex-direction: column; gap: 6px; background: #0f172a;
+    border: 1px solid var(--accent); border-radius: 6px; padding: 9px;
+  }
+  .color-editor.open { display: flex; }
+  .color-editor-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 600; }
+  .editor-row { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 6px; align-items: center; }
+  .editor-row-hex { display: grid; grid-template-columns: 1fr 115px; gap: 6px; align-items: center; }
+  label { font-size: 0.78rem; color: var(--muted); }
+  input, select {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    padding: 6px 8px; border-radius: 6px; font-size: 0.83rem; width: 100%;
+  }
+  input[type="color"] { height: 28px; padding: 1px; background: #1e293b; }
+  input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); }
+  button {
+    background: var(--accent); color: #0f172a; border: none; padding: 8px 11px;
+    border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+  }
+  button:hover { background: var(--accent-hover); }
+  button.secondary { background: #334155; color: var(--text); }
+  button.download { background: var(--success); color: #052e16; padding: 10px; font-size: 0.9rem; }
+  .stats {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 6px;
+    padding: 9px; font-size: 0.77rem; line-height: 1.45; color: var(--muted);
+  }
+  .stats strong { color: var(--text); }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px; gap: 8px; }
+  .toolbar { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--muted); }
+  .canvas-wrap {
+    flex: 1; min-height: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: radial-gradient(circle at center, #131c31 0%, #090d16 100%);
+  }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <h1>Colony Guard O'Neill — Modular</h1>
+  <div class="subtitle">Vault gantries • Work mechs • Bridge gates • Salvage stacks</div>
+
+  <div class="field">
+    <label for="filename">Output Filename (.mccd)</label>
+    <input type="text" id="filename" value="Orbital_Colony_Guard_v11_6.mccd" />
+  </div>
+
+  <div class="color-grid" id="colorGrid">
+    <div class="color-item"><span>Hull</span><button type="button" class="color-swatch" id="hullSwatch" data-slot="hull"></button></div>
+    <div class="color-item"><span>Trim</span><button type="button" class="color-swatch" id="trimSwatch" data-slot="trim"></button></div>
+    <div class="color-item"><span>Emissive</span><button type="button" class="color-swatch" id="emissiveSwatch" data-slot="emissive"></button></div>
+  </div>
+
+  <div class="color-editor" id="colorEditor">
+    <div class="color-editor-head">
+      <span id="editorTitle">Edit Color</span>
+      <button type="button" class="secondary" id="editorClose" style="padding:2px 7px;font-size:0.75rem;">Done</button>
+    </div>
+    <div class="editor-row">
+      <input type="color" id="editorPicker" />
+      <input type="number" id="editorR" min="0" max="255" />
+      <input type="number" id="editorG" min="0" max="255" />
+      <input type="number" id="editorB" min="0" max="255" />
+    </div>
+    <div class="editor-row-hex">
+      <input type="text" id="editorHex" />
+      <select id="editorEffect">
+        <option value="standard">Standard</option>
+        <option value="emissive">Emissive</option>
+        <option value="glass">Glass</option>
+        <option value="water">Water</option>
+        <option value="smooth">Smooth</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="ringSides">Ring Sides</label><input type="number" id="ringSides" min="6" max="36" value="16" /></div>
+    <div class="field" style="flex:1;"><label for="barrelRings">Barrel Rings</label><input type="number" id="barrelRings" min="4" max="64" value="24" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="cylRadius">Radius</label><input type="number" id="cylRadius" min="160" max="3200" step="20" value="820" /></div>
+    <div class="field" style="flex:1;"><label for="cylLength">Length</label><input type="number" id="cylLength" min="600" max="16000" step="100" value="4800" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="outerThick">Outer Wall Thick</label><input type="number" id="outerThick" min="4" max="40" value="16" /></div>
+    <div class="field" style="flex:1;"><label for="innerThick">Inner Wall Thick</label><input type="number" id="innerThick" min="1" max="16" value="3" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="mirrorAngle">Mirror Flare (deg)</label><input type="number" id="mirrorAngle" min="0" max="75" step="1" value="28" /></div>
+    <div class="field" style="flex:1;"><label for="wingCount">Mirror Wings</label><input type="number" id="wingCount" min="0" max="6" value="3" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="cityBlocks">Walkable Buildings</label><input type="number" id="cityBlocks" min="0" max="500" value="280" /></div>
+    <div class="field" style="flex:1;"><label for="wheatRows">Wheat Rows</label><input type="number" id="wheatRows" min="0" max="60" value="20" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="treeCount">Tree Clusters</label><input type="number" id="treeCount" min="0" max="120" value="40" /></div>
+    <div class="field" style="flex:1;"><label for="riverWidth">River Width</label><input type="number" id="riverWidth" min="60" max="420" step="10" value="180" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="doorW">Mech Door Width</label><input type="number" id="doorW" min="60" max="400" step="10" value="190" /></div>
+    <div class="field" style="flex:1;"><label for="doorH">Mech Door Height</label><input type="number" id="doorH" min="60" max="400" step="10" value="220" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="mechUnits">Guard Mechs</label><input type="number" id="mechUnits" min="0" max="24" value="10" /></div>
+    <div class="field" style="flex:1;"><label for="gantrySpans">Vault Gantries</label><input type="number" id="gantrySpans" min="0" max="24" value="10" /></div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;"><label for="wallWrap">City Arc Wrap (rad)</label><input type="number" id="wallWrap" min="0.8" max="3.1" step="0.1" value="2.35" /></div>
+    <div class="field" style="flex:1;">
+      <label for="waterEffect">River Shader Mode</label>
+      <select id="waterEffect">
+        <option value="standard" selected>Standard (Safe Blue)</option>
+        <option value="water">Water (Alpha 252)</option>
+        <option value="glass">Glass (Alpha 253)</option>
+        <option value="smooth">Smooth (Alpha 251)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;">
+      <label for="doorCapEnd">Door Cap End</label>
+      <select id="doorCapEnd">
+        <option value="back" selected>Flared End (+Z)</option>
+        <option value="front">Tapered End (-Z)</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1;">
+      <label for="capShape">End Cap Shape</label>
+      <select id="capShape">
+        <option value="dome" selected>Dome (Budgeted)</option>
+        <option value="flat">Flat Circle</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field" style="flex:1;">
+      <label for="exportPart">Export Scope</label>
+      <select id="exportPart">
+        <option value="all" selected>Full Colony</option>
+        <option value="shell">Barrel + Caps Only</option>
+        <option value="interior">Interior (City/Wheat/River)</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1;justify-content:flex-end;padding-top:16px;">
+      <div class="field-row">
+        <input type="checkbox" id="swapXZ" checked />
+        <label for="swapXZ" style="color:var(--text);cursor:pointer;">SWAP_SIZEI_XZ</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <button type="button" id="regenBtn" style="flex:1;">Regenerate</button>
+    <button type="button" class="secondary" id="resetCamBtn">Reset View</button>
+  </div>
+  <button type="button" class="download" id="downloadBtn">Download .mccd File</button>
+  <div class="stats" id="statsBox">Ready.</div>
+</aside>
+
+<main class="main">
+  <div class="toolbar">
+    <span>Left-drag: orbit • Right-drag: pan • Scroll: zoom</span>
+    <span id="primBadge">0 primitives</span>
+  </div>
+  <div class="canvas-wrap"><canvas id="previewCanvas"></canvas></div>
+</main>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
