@@ -8,7 +8,7 @@ import {
   addCanalCheckpointBridge, addSalvageStack, addWheatField, addTreeClusters
 } from "./lore.js";
 
-// Optional literal override if you want to lock in a hand-tuned signed int32 water color:
+// Paste your verified water int32 here (e.g. -64324394 for ARGB 252,42,124,214) to lock exact color:
 const WATER_RGB255_OVERRIDE = null;
 
 export function buildColonyMccd(cfg, colorState) {
@@ -67,7 +67,7 @@ export function buildColonyMccd(cfg, colorState) {
 
   const dirSign = doorAtBack ? 1 : -1;
   const zDoor = (doorAtBack ? zBack : zFront) + dirSign * (isDome ? outerR * 0.41 : 0);
-  const doorCenterY = cfg.doorH * 0.1;
+  const doorCenterY = 0;
   const airlockDepth = Math.min(MAX_DIM, Math.max(120, cfg.outerThick * 12));
   addAirlockBox(capData, 0, doorCenterY, zDoor - dirSign * 4, dirSign, cfg.doorW, cfg.doorH, Math.max(18, cfg.outerThick + 6), airlockDepth, hullCol, trimCol, emCol, cfg.swapXZ);
   pushPrimEuler(capData, 0, doorCenterY + cfg.doorH * 0.5 + 9, zDoor, cfg.doorW + 36, 18, cfg.outerThick + 6, 0, 0, 0, trimCol, cfg.swapXZ);
@@ -148,8 +148,6 @@ export function buildColonyMccd(cfg, colorState) {
   const rowsZ = totalBlocks > 0 ? Math.max(10, Math.ceil(totalBlocks / (colsPerSide * 2))) : 0;
   const stepZ = rowsZ > 0 ? citySpanZ / rowsZ : citySpanZ;
 
-  // Wrap cities evenly around the full inner circumference (both sides, top to bottom)
-  // leaving only the river/road corridor open.
   for (let rz = 0; rz < rowsZ; rz++) {
     const z = cityStartZ + (rz + 0.5) * stepZ;
     for (const sideSign of [-1, 1]) {
