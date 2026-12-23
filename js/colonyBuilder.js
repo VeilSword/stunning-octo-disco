@@ -8,7 +8,8 @@ import {
   addCanalCheckpointBridge, addSalvageStack, addWheatField, addTreeClusters
 } from "./lore.js";
 
-// Paste your verified water int32 here (e.g. -64324394 for ARGB 252,42,124,214) to lock exact color:
+// Set to your verified signed int32 rgb255 (e.g. -64324394) only if MachineCraft's
+// water shader disagrees with encodeRgbEffect(42, 124, 214, "water").
 const WATER_RGB255_OVERRIDE = null;
 
 export function buildColonyMccd(cfg, colorState) {
@@ -24,9 +25,10 @@ export function buildColonyMccd(cfg, colorState) {
   const soilCol   = encodeRgbEffect(116, 84, 58, "standard");
   const roadCol   = encodeRgbEffect(36, 40, 46, "standard");
   const cityBase  = encodeRgbEffect(128, 134, 142, "standard");
+  const waterMode = cfg.waterEffect || "water";
   const waterCol  = WATER_RGB255_OVERRIDE !== null
     ? WATER_RGB255_OVERRIDE
-    : encodeRgbEffect(42, 124, 214, cfg.waterEffect || "standard");
+    : encodeRgbEffect(42, 124, 214, waterMode);
   const wheatCol  = encodeRgbEffect(224, 184, 66, "standard");
   const wheatTip  = encodeRgbEffect(240, 208, 96, "standard");
   const cityLight = encodeRgbEffect(186, 192, 200, "standard");
@@ -110,10 +112,11 @@ export function buildColonyMccd(cfg, colorState) {
   for (let i = 0; i < riverSegs; i++) {
     const z = -L * 0.45 + (i + 0.5) * riverSegLen;
     const a = riverAng + Math.sin(i * 0.42) * 0.04;
-    pushDeckBox(interiorData, a, z, floorR, 2, rWidth, 5, riverSegLen * 1.15, waterCol, cfg.swapXZ);
+    // Keep water proud of the deck liner (rIn = 0) so banks/roads cannot cover it.
+    pushDeckBox(interiorData, a, z, floorR, 0, rWidth, 6, riverSegLen * 1.15, waterCol, cfg.swapXZ);
     for (const side of [-1, 1]) {
-      pushDeckBox(interiorData, a + side * (rWidth * 0.58) / Math.max(1, floorR), z, floorR, 1, 22, 4, riverSegLen * 1.12, soilCol, cfg.swapXZ);
-      pushDeckBox(interiorData, a + side * (rWidth * 0.85) / Math.max(1, floorR), z, floorR, 1, 18, 3, riverSegLen * 1.14, roadCol, cfg.swapXZ);
+      pushDeckBox(interiorData, a + side * (rWidth * 0.58) / Math.max(1, floorR), z, floorR, 2, 22, 4, riverSegLen * 1.12, soilCol, cfg.swapXZ);
+      pushDeckBox(interiorData, a + side * (rWidth * 0.85) / Math.max(1, floorR), z, floorR, 2, 18, 3, riverSegLen * 1.14, roadCol, cfg.swapXZ);
     }
   }
 
