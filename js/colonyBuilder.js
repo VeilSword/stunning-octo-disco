@@ -142,22 +142,23 @@ export function buildColonyMccd(cfg, colorState) {
 
   const cityPalette = [cityLight, cityDark, cityBrown];
   const cityStartZ = -L * 0.45, citySpanZ = L * 0.71;
-  const totalBlocks = Math.max(cfg.cityBlocks, 160);
-  const colsPerSide = 7;
-  const rowsZ = Math.max(8, Math.ceil(totalBlocks / (colsPerSide * 2)));
-  const stepZ = citySpanZ / rowsZ;
-  const wrapSpan = Math.max(0.8, Math.min(3.1, cfg.wallWrap));
+  const totalBlocks = Math.max(cfg.cityBlocks, 0);
+  const colsPerSide = 11;
+  const wrapSpan = Math.max(0.8, Math.min(3.05, cfg.wallWrap));
+  const rowsZ = totalBlocks > 0 ? Math.max(10, Math.ceil(totalBlocks / (colsPerSide * 2))) : 0;
+  const stepZ = rowsZ > 0 ? citySpanZ / rowsZ : citySpanZ;
 
+  // Wrap cities evenly around the full inner circumference (both sides, top to bottom)
+  // leaving only the river/road corridor open.
   for (let rz = 0; rz < rowsZ; rz++) {
     const z = cityStartZ + (rz + 0.5) * stepZ;
     for (const sideSign of [-1, 1]) {
       for (let col = 0; col < colsPerSide; col++) {
         const idx = rz * colsPerSide * 2 + (sideSign > 0 ? 0 : 1) * colsPerSide + col;
-        if (idx >= totalBlocks) break;
         const frac = (col + 0.5) / colsPerSide;
-        const a = riverAng + sideSign * (0.24 + frac * wrapSpan + ((rz + col) % 2) * 0.03);
+        const a = riverAng + sideSign * (0.24 + frac * (wrapSpan - 0.24) + ((rz + col) % 2) * 0.02);
         const h = 42 + ((idx * 7 + rz * 3) % 5) * 30;
-        const w = 56 + ((idx * 11) % 36);
+        const w = 58 + ((idx * 11) % 38);
         const d = Math.min(MAX_DIM, stepZ * 0.88);
         addWalkableBuilding(interiorData, a, z, floorR, w, h, d, 5, cityPalette[idx % cityPalette.length], cityBase, emCol, cfg.swapXZ);
       }
