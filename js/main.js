@@ -47,7 +47,7 @@ function regenerate() {
     doorH: Math.max(60, Number(document.getElementById("doorH").value) || 220),
     mechUnits: Math.max(0, Math.min(24, Number(document.getElementById("mechUnits").value) || 0)),
     gantrySpans: Math.max(0, Math.min(24, Number(document.getElementById("gantrySpans").value) || 0)),
-    wallWrap: Math.max(0.8, Math.min(3.1, Number(document.getElementById("wallWrap").value) || 2.35)),
+    wallWrap: Math.max(0.8, Math.min(3.1, Number(document.getElementById("wallWrap").value) || 2.88)),
     waterEffect: document.getElementById("waterEffect").value || "standard",
     doorCapEnd: document.getElementById("doorCapEnd").value || "back",
     capShape: document.getElementById("capShape").value || "dome",
@@ -116,7 +116,7 @@ document.getElementById("regenBtn").addEventListener("click", regenerate);
 document.getElementById("resetCamBtn").addEventListener("click", () => preview.resetCamera());
 document.getElementById("downloadBtn").addEventListener("click", () => {
   regenerate();
-  let name = (document.getElementById("filename").value || "Orbital_Colony_Guard_v11_6.mccd").trim();
+  let name = (document.getElementById("filename").value || "Orbital_Colony_Guard_v11_7.mccd").trim();
   if (!name.toLowerCase().endsWith(".mccd")) name += ".mccd";
   const blob = new Blob([JSON.stringify(currentBundle.mccd)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);
